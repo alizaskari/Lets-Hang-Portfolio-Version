@@ -1,0 +1,72 @@
+[Wed, Apr  1, 2026  1:52:32 PM] Starting server.py
+Traceback (most recent call last):
+  File "C:\Users\annab\Downloads\cse217\lets-hang\rec_sys\server.py", line 1, in <module>
+    from flask import Flask, jsonify
+ModuleNotFoundError: No module named 'flask'
+[Wed, Apr  1, 2026  1:52:33 PM] server.py exited. Restarting in 3s...
+[Wed, Apr  1, 2026  1:52:36 PM] Starting server.py
+Traceback (most recent call last):
+  File "C:\Users\annab\Downloads\cse217\lets-hang\rec_sys\server.py", line 1, in <module>
+    from flask import Flask, jsonify
+ModuleNotFoundError: No module named 'flask'
+[Wed, Apr  1, 2026  1:52:36 PM] server.py exited. Restarting in 3s...
+[Wed, Apr  1, 2026  1:52:39 PM] Starting server.py
+[Wed, Apr  1, 2026  1:54:13 PM] Starting server.py
+Starting Flask server on port 5001...
+ * Serving Flask app 'server'
+ * Debug mode: off
+WARNING: This is a development server. Do not use it in a production deployment. Use a production WSGI server instead.
+ * Running on http://127.0.0.1:5001
+Press CTRL+C to quit
+127.0.0.1 - - [01/Apr/2026 13:54:16] "GET /up HTTP/1.1" 200 -
+127.0.0.1 - - [01/Apr/2026 13:54:16] "GET /up HTTP/1.1" 200 -
+127.0.0.1 - - [01/Apr/2026 13:54:16] "POST /now_playing_movie_recs HTTP/1.1" 200 -
+127.0.0.1 - - [01/Apr/2026 13:54:21] "GET /up HTTP/1.1" 200 -
+127.0.0.1 - - [01/Apr/2026 13:54:21] "POST /now_playing_movie_recs HTTP/1.1" 200 -
+127.0.0.1 - - [01/Apr/2026 13:54:26] "GET /up HTTP/1.1" 200 -
+127.0.0.1 - - [01/Apr/2026 13:54:26] "POST /now_playing_movie_recs HTTP/1.1" 200 -
+127.0.0.1 - - [01/Apr/2026 13:54:31] "GET /up HTTP/1.1" 200 -
+127.0.0.1 - - [01/Apr/2026 13:54:31] "POST /now_playing_movie_recs HTTP/1.1" 200 -
+127.0.0.1 - - [01/Apr/2026 13:54:36] "GET /up HTTP/1.1" 200 -
+127.0.0.1 - - [01/Apr/2026 13:54:36] "POST /now_playing_movie_recs HTTP/1.1" 200 -
+127.0.0.1 - - [01/Apr/2026 13:54:41] "GET /up HTTP/1.1" 200 -
+127.0.0.1 - - [01/Apr/2026 13:54:41] "POST /now_playing_movie_recs HTTP/1.1" 200 -
+[Wed, Apr  1, 2026  1:55:46 PM] Starting server.py
+Starting Flask server on port 5001...
+ * Serving Flask app 'server'
+ * Debug mode: off
+WARNING: This is a development server. Do not use it in a production deployment. Use a production WSGI server instead.
+ * Running on http://127.0.0.1:5001
+Press CTRL+C to quit
+127.0.0.1 - - [01/Apr/2026 13:55:48] "GET /up HTTP/1.1" 200 -
+127.0.0.1 - - [01/Apr/2026 13:55:48] "GET /up HTTP/1.1" 200 -
+127.0.0.1 - - [01/Apr/2026 13:55:48] "POST /now_playing_movie_recs HTTP/1.1" 200 -
+127.0.0.1 - - [01/Apr/2026 13:55:53] "GET /up HTTP/1.1" 200 -
+127.0.0.1 - - [01/Apr/2026 13:55:53] "POST /now_playing_movie_recs HTTP/1.1" 200 -
+127.0.0.1 - - [01/Apr/2026 13:55:58] "GET /up HTTP/1.1" 200 -
+127.0.0.1 - - [01/Apr/2026 13:55:58] "POST /now_playing_movie_recs HTTP/1.1" 200 -
+127.0.0.1 - - [01/Apr/2026 13:56:03] "GET /up HTTP/1.1" 200 -
+127.0.0.1 - - [01/Apr/2026 13:56:03] "POST /now_playing_movie_recs HTTP/1.1" 200 -
+127.0.0.1 - - [01/Apr/2026 13:56:04] "GET / HTTP/1.1" 404 -
+127.0.0.1 - - [01/Apr/2026 13:56:04] "GET /favicon.ico HTTP/1.1" 404 -
+127.0.0.1 - - [01/Apr/2026 13:56:08] "GET /up HTTP/1.1" 200 -
+127.0.0.1 - - [01/Apr/2026 13:56:08] "POST /now_playing_movie_recs HTTP/1.1" 200 -
+127.0.0.1 - - [01/Apr/2026 13:56:13] "GET /up HTTP/1.1" 200 -
+127.0.0.1 - - [01/Apr/2026 13:56:13] "POST /now_playing_movie_recs HTTP/1.1" 200 -
+127.0.0.1 - - [01/Apr/2026 13:56:18] "GET /up HTTP/1.1" 200 -
+127.0.0.1 - - [01/Apr/2026 13:56:18] "POST /now_playing_movie_recs HTTP/1.1" 200 -
+127.0.0.1 - - [01/Apr/2026 13:56:23] "GET /up HTTP/1.1" 200 -
+127.0.0.1 - - [01/Apr/2026 13:56:23] "POST /now_playing_movie_recs HTTP/1.1" 200 -
+[Wed, Apr  1, 2026  1:58:04 PM] Starting server.py
+Starting Flask server on port 5001...
+ * Serving Flask app 'server'
+ * Debug mode: off
+WARNING: This is a development server. Do not use it in a production deployment. Use a production WSGI server instead.
+ * Running on http://127.0.0.1:5001
+Press CTRL+C to quit
+127.0.0.1 - - [01/Apr/2026 13:58:07] "GET / HTTP/1.1" 404 -
+127.0.0.1 - - [01/Apr/2026 13:58:07] "GET /up HTTP/1.1" 200 -
+127.0.0.1 - - [01/Apr/2026 13:58:07] "GET /up HTTP/1.1" 200 -
+127.0.0.1 - - [01/Apr/2026 13:58:07] "POST /now_playing_movie_recs HTTP/1.1" 200 -
+127.0.0.1 - - [01/Apr/2026 13:58:12] "GET /up HTTP/1.1" 200 -
+127.0.0.1 - - [01/Apr/2026 13:58:13] "POST /now_playing_movie_recs HTTP/1.1" 200 -

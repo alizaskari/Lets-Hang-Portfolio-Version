@@ -1,0 +1,252 @@
+<!doctype html>
+<html lang="en">
+
+<head>
+   <meta charset="UTF-8" />
+  <title>Let's Hang</title>
+  <link rel="icon" type="image/png" href="/assets/favicon.png" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+
+  <script crossorigin src="https://unpkg.com/react@18/umd/react.development.js"></script>
+  <script crossorigin src="https://unpkg.com/react-dom@18/umd/react-dom.development.js"></script>
+  <script src="https://unpkg.com/@babel/standalone/babel.min.js"></script>
+
+  <link rel="stylesheet" href="https://use.typekit.net/ees1heh.css">
+  <link rel="stylesheet" href="/pages/homepage.css">
+</head>
+
+<body>
+  <div id="root"></div>
+
+  <script type="text/babel">
+    const { useState, useEffect } = React;
+
+    function Pill({ value }) {
+      const cls =
+        value === "up" || value === "ok" || value === "logged in"
+          ? "pill good"
+          : value === "checking"
+          ? "pill neutral"
+          : "pill bad";
+      return <span className={cls}>{value}</span>;
+    }
+
+    const GoogleIcon = () => (
+      <svg className="g-icon" viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg">
+        <path d="M22.56 12.25c0-.78-.07-1.53-.2-2.25H12v4.26h5.92c-.26 1.37-1.04 2.53-2.21 3.31v2.77h3.57c2.08-1.92 3.28-4.74 3.28-8.09z" fill="#4285F4"/>
+        <path d="M12 23c2.97 0 5.46-.98 7.28-2.66l-3.57-2.77c-.98.66-2.23 1.06-3.71 1.06-2.86 0-5.29-1.93-6.16-4.53H2.18v2.84C3.99 20.53 7.7 23 12 23z" fill="#34A853"/>
+        <path d="M5.84 14.09c-.22-.66-.35-1.36-.35-2.09s.13-1.43.35-2.09V7.07H2.18C1.43 8.55 1 10.22 1 12s.43 3.45 1.18 4.93l2.85-2.22.81-.62z" fill="#FBBC05"/>
+        <path d="M12 5.38c1.62 0 3.06.56 4.21 1.64l3.15-3.15C17.45 2.09 14.97 1 12 1 7.7 1 3.99 3.47 2.18 7.07l3.66 2.84c.87-2.6 3.3-4.53 6.16-4.53z" fill="#EA4335"/>
+      </svg>
+    );
+
+    function Homepage({ api, db, auth, details, onLogin, onLogout, onRefresh }) {
+      const [showLog, setShowLog] = useState(false);
+      const loggedIn = auth.status === "logged in";
+      const user = auth.user;
+
+      function goToDashboard() {
+        window.location.href = "/dashboard.html";
+      }
+
+      return (
+        <>
+          {/*nav*/}
+          <nav className="nav">
+            <div className="nav-logo"><img src="/assets/LetsHang.png" alt="Let's Hang" /></div>
+          <ul className="nav-links">
+              <li><a href="#">home</a></li>
+              <li><a href="#about">about</a></li>
+            </ul>
+            {!loggedIn
+              ? <button className="nav-auth" onClick={onLogin}>sign up / login</button>
+              : <button className="nav-auth" onClick={onLogout}>sign out</button>
+            }
+          </nav>
+
+          {/*hero*/}
+          <section className="hero">
+            <div className="hero-video-wrap">
+              <video className="hero-video" autoPlay muted loop playsInline>
+                <source src="/assets/BonfireVideo.mov" type="video/quicktime" />
+                <source src="/assets/BonfireVideo.mp4" type="video/mp4" />
+              </video>
+            </div>
+            <div className="hero-content">
+              <h1 className="hero-title">Let's Hang<em>!</em></h1>
+              <p className="hero-sub">Life is better with friends.</p>
+            </div>
+          </section>
+
+          {/*about and status card*/}
+          <section className="about-section" id="about">
+            <div className="about-inner">
+              <div className="about-text">
+                <h2>About Us</h2>
+                <p>
+                  Planning hangouts shouldn't be a group chat nightmare.
+                  Let's Hang makes it effortless to coordinate with your crew. Find a time, pick a place, and just show up.
+                </p>
+              </div>
+
+              <div className="about-card">
+                <div className="status-card-title">
+                  {loggedIn && user ? `Hey, ${user.name?.split(" ")[0] || "user"}` : "Start Planning"}
+                </div>
+
+                {loggedIn && user && (
+                  <div className="user-chip">
+                    <div className="user-avatar">
+                      {user.picture
+                        ? <img src={user.picture} alt={user.name} referrerPolicy="no-referrer" />
+                        : (user.name?.[0] || "?")
+                      }
+                    </div>
+                    <div>
+                      <div className="user-name">{user.name}</div>
+                      <div className="user-email">{user.email}</div>
+                    </div>
+                  </div>
+                )}
+
+           {/*  <div className="status-grid">
+                  <div className="status-row">
+                    <span className="status-label"><span className="status-icon">⚡</span>API</span>
+                    <Pill value={api.status} />
+                  </div>
+                  <div className="status-row">
+                    <span className="status-label"><span className="status-icon">🗄️</span>Database</span>
+                    <Pill value={db.status} />
+                  </div>
+                  <div className="status-row">
+                    <span className="status-label"><span className="status-icon">🔐</span>Auth</span>
+                    <Pill value={auth.status} />
+                  </div>
+                </div> */}
+
+                <div className="btn-group">
+                  {!loggedIn ? (
+                    <button className="btn btn-primary" onClick={onLogin}>
+                      <GoogleIcon />
+                      Continue with Google
+                    </button>
+                  ) : (
+                    <>
+                      <button className="btn btn-primary" onClick={goToDashboard}>
+                          Plan a hangout
+                        </button>
+                      <button className="btn btn-ghost" onClick={onLogout}>Sign out</button>
+                      <button className="btn btn-secondary" style={{flex:"0 0 auto"}} onClick={onRefresh} title="Refresh">↻</button>
+                    </>
+                  )}
+                </div>
+
+               {/*} <button className="details-toggle" onClick={() => setShowLog(v => !v)}>
+                  {showLog ? "▾" : "▸"} debug log
+                </button>
+                {showLog && (
+                  <pre className="details-log">
+                    {details || "Running checks…"}
+                    {user ? `\n\nUser:\n${JSON.stringify(user, null, 2)}` : ""}
+                  </pre>
+                )} */}
+              </div>
+            </div>
+          </section>
+
+          {/*footer*/}
+          <footer className="footer">
+            <ul className="footer-links">
+              <li><a href="#">how it works</a></li>
+              <li><a href="#">FAQs</a></li>
+              <li><a href="#">contact</a></li>
+            </ul>
+            <span className="footer-copy">Let's Hang · {new Date().getFullYear()}</span>
+          </footer>
+        </>
+      );
+    }
+
+    function App() {
+      const [api,     setApi]     = useState({ status: "checking" });
+      const [db,      setDb]      = useState({ status: "checking" });
+      const [auth,    setAuth]    = useState({ status: "checking", user: null });
+      const [details, setDetails] = useState("");
+
+      useEffect(() => {
+        runChecks();
+      }, []);
+
+      async function runChecks() {
+        setApi({ status: "checking" });
+        setDb({ status: "checking" });
+        setAuth({ status: "checking", user: null });
+        setDetails("");
+
+        try {
+          const res  = await fetch("/up");
+          const data = await res.json();
+          setApi({ status: data.status === "up" ? "up" : "down" });
+          setDetails(p => p + `API: ${JSON.stringify(data)}\n`);
+        } catch (e) {
+          setApi({ status: "down" });
+          setDetails(p => p + `API error: ${e.message}\n`);
+        }
+
+        try {
+          const res  = await fetch("/db-test");
+          const data = await res.json();
+          setDb({ status: data.ok ? "ok" : "failed" });
+          setDetails(p => p + `DB: ${JSON.stringify(data)}\n`);
+        } catch (e) {
+          setDb({ status: "failed" });
+          setDetails(p => p + `DB error: ${e.message}\n`);
+        }
+
+        try {
+          const res = await fetch("/api/me", { credentials: "include" });
+          if (!res.ok) {
+            setAuth({ status: "logged out", user: null });
+            setDetails(p => p + `AUTH: not logged in\n`);
+            return;
+          }
+          const data = await res.json();
+          setAuth({ status: data.loggedIn ? "logged in" : "logged out", user: data.user || null });
+          setDetails(p => p + `AUTH: ${JSON.stringify(data)}\n`);
+        } catch (e) {
+          setAuth({ status: "error", user: null });
+          setDetails(p => p + `AUTH error: ${e.message}\n`);
+        }
+      }
+
+      function loginWithGoogle() {
+        window.location.href = "/auth/google";
+      }
+
+      async function logout() {
+        try {
+          await fetch("/auth/logout", { method: "POST", credentials: "include" });
+        } catch (e) {
+          setDetails(p => p + `Logout error: ${e.message}\n`);
+        }
+        await runChecks();
+      }
+
+      return (
+        <Homepage
+          api={api}
+          db={db}
+          auth={auth}
+          details={details}
+          onLogin={loginWithGoogle}
+          onLogout={logout}
+          onRefresh={runChecks}
+        />
+      );
+    }
+
+    ReactDOM.createRoot(document.getElementById("root")).render(<App />);
+  </script>
+</body>
+
+</html>

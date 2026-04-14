@@ -1,0 +1,14 @@
+[Wed, Apr  1, 2026 12:59:00 PM] Starting /Downloads/cse217/lets-hang/rec_sys/api_movie_rec_sys.py
+ * Serving Flask app 'api_movie_rec_sys'
+ * Debug mode: off
+WARNING: This is a development server. Do not use it in a production deployment. Use a production WSGI server instead.
+ * Running on http://127.0.0.1:5001
+Press CTRL+C to quit
+[Sun, Apr  5, 2026  6:57:20 PM] Starting /c/Users/annab/Downloads/cse217/lets-hang/rec_sys/rec_sys/api_movie_rec_sys.py
+C:\Users\annab\Downloads\cse217\lets-hang\rec_sys\venv_rec_sys\Scripts\python.exe: can't open file 'C:\\Users\\annab\\Downloads\\cse217\\lets-hang\\rec_sys\\rec_sys\\api_movie_rec_sys.py': [Errno 2] No such file or directory
+[Sun, Apr  5, 2026  6:57:58 PM] Starting /c/Users/annab/Downloads/cse217/lets-hang/rec_sys/api_movie_rec_sys.py
+ * Serving Flask app 'api_movie_rec_sys'
+ * Debug mode: off
+WARNING: This is a development server. Do not use it in a production deployment. Use a production WSGI server instead.
+ * Running on http://127.0.0.1:5001
+Press CTRL+C to quit

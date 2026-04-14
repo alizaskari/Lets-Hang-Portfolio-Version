@@ -1,0 +1,209 @@
+[Wed, Apr  1, 2026  1:52:34 PM] Starting client.py
+Traceback (most recent call last):
+  File "C:\Users\annab\Downloads\cse217\lets-hang\rec_sys\client.py", line 1, in <module>
+    import requests
+ModuleNotFoundError: No module named 'requests'
+[Wed, Apr  1, 2026  1:52:36 PM] client.py exited. Restarting in 3s...
+[Wed, Apr  1, 2026  1:52:39 PM] Starting client.py
+Traceback (most recent call last):
+  File "C:\Users\annab\Downloads\cse217\lets-hang\rec_sys\client.py", line 1, in <module>
+    import requests
+ModuleNotFoundError: No module named 'requests'
+[Wed, Apr  1, 2026  1:52:40 PM] client.py exited. Restarting in 3s...
+[Wed, Apr  1, 2026  1:54:15 PM] Starting client.py
+Client starting... waiting for server to come up.
+[Health] Status: ok (HTTP 200)
+
+=======================================================
+[Health] Status: ok (HTTP 200)
+
+[Movies] Got 7 recommendations:
+[Movies] Error: 'charmap' codec can't encode character '\u2b50' in position 35: character maps to <undefined>
+[Client] Sleeping 5s...
+
+
+=======================================================
+[Health] Status: ok (HTTP 200)
+
+[Movies] Got 7 recommendations:
+[Movies] Error: 'charmap' codec can't encode character '\u2b50' in position 35: character maps to <undefined>
+[Client] Sleeping 5s...
+
+
+=======================================================
+[Health] Status: ok (HTTP 200)
+
+[Movies] Got 7 recommendations:
+[Movies] Error: 'charmap' codec can't encode character '\u2b50' in position 35: character maps to <undefined>
+[Client] Sleeping 5s...
+
+
+=======================================================
+[Health] Status: ok (HTTP 200)
+
+[Movies] Got 7 recommendations:
+[Movies] Error: 'charmap' codec can't encode character '\u2b50' in position 35: character maps to <undefined>
+[Client] Sleeping 5s...
+
+
+=======================================================
+[Health] Status: ok (HTTP 200)
+
+[Movies] Got 7 recommendations:
+[Movies] Error: 'charmap' codec can't encode character '\u2b50' in position 35: character maps to <undefined>
+[Client] Sleeping 5s...
+
+
+=======================================================
+[Health] Status: ok (HTTP 200)
+
+[Movies] Got 7 recommendations:
+[Movies] Error: 'charmap' codec can't encode character '\u2b50' in position 35: character maps to <undefined>
+[Client] Sleeping 5s...
+
+[Wed, Apr  1, 2026  1:55:48 PM] Starting client.py
+Client starting... waiting for server to come up.
+[Health] Status: ok (HTTP 200)
+
+=======================================================
+[Health] Status: ok (HTTP 200)
+
+[Movies] Got 7 recommendations:
+  Dune: Part Three               | Rating: 8.4 | Date: 2025-03-01
+  The Dark Knight Returns        | Rating: 8.1 | Date: 2025-03-15
+  Interstellar 2                 | Rating: 7.9 | Date: 2025-02-28
+  Avatar 3                       | Rating: 7.5 | Date: 2025-03-20
+  Mission Impossible 9           | Rating: 7.8 | Date: 2025-03-10
+  John Wick 5                    | Rating: 7.2 | Date: 2025-02-14
+  Fast X: Part 2                 | Rating: 6.8 | Date: 2025-03-05
+[Client] Sleeping 5s...
+
+
+=======================================================
+[Health] Status: ok (HTTP 200)
+
+[Movies] Got 7 recommendations:
+  Dune: Part Three               | Rating: 8.4 | Date: 2025-03-01
+  The Dark Knight Returns        | Rating: 8.1 | Date: 2025-03-15
+  Interstellar 2                 | Rating: 7.9 | Date: 2025-02-28
+  Avatar 3                       | Rating: 7.5 | Date: 2025-03-20
+  Mission Impossible 9           | Rating: 7.8 | Date: 2025-03-10
+  John Wick 5                    | Rating: 7.2 | Date: 2025-02-14
+  Fast X: Part 2                 | Rating: 6.8 | Date: 2025-03-05
+[Client] Sleeping 5s...
+
+
+=======================================================
+[Health] Status: ok (HTTP 200)
+
+[Movies] Got 7 recommendations:
+  Dune: Part Three               | Rating: 8.4 | Date: 2025-03-01
+  The Dark Knight Returns        | Rating: 8.1 | Date: 2025-03-15
+  Interstellar 2                 | Rating: 7.9 | Date: 2025-02-28
+  Avatar 3                       | Rating: 7.5 | Date: 2025-03-20
+  Mission Impossible 9           | Rating: 7.8 | Date: 2025-03-10
+  John Wick 5                    | Rating: 7.2 | Date: 2025-02-14
+  Fast X: Part 2                 | Rating: 6.8 | Date: 2025-03-05
+[Client] Sleeping 5s...
+
+
+=======================================================
+[Health] Status: ok (HTTP 200)
+
+[Movies] Got 7 recommendations:
+  Dune: Part Three               | Rating: 8.4 | Date: 2025-03-01
+  The Dark Knight Returns        | Rating: 8.1 | Date: 2025-03-15
+  Interstellar 2                 | Rating: 7.9 | Date: 2025-02-28
+  Avatar 3                       | Rating: 7.5 | Date: 2025-03-20
+  Mission Impossible 9           | Rating: 7.8 | Date: 2025-03-10
+  John Wick 5                    | Rating: 7.2 | Date: 2025-02-14
+  Fast X: Part 2                 | Rating: 6.8 | Date: 2025-03-05
+[Client] Sleeping 5s...
+
+
+=======================================================
+[Health] Status: ok (HTTP 200)
+
+[Movies] Got 7 recommendations:
+  Dune: Part Three               | Rating: 8.4 | Date: 2025-03-01
+  The Dark Knight Returns        | Rating: 8.1 | Date: 2025-03-15
+  Interstellar 2                 | Rating: 7.9 | Date: 2025-02-28
+  Avatar 3                       | Rating: 7.5 | Date: 2025-03-20
+  Mission Impossible 9           | Rating: 7.8 | Date: 2025-03-10
+  John Wick 5                    | Rating: 7.2 | Date: 2025-02-14
+  Fast X: Part 2                 | Rating: 6.8 | Date: 2025-03-05
+[Client] Sleeping 5s...
+
+
+=======================================================
+[Health] Status: ok (HTTP 200)
+
+[Movies] Got 7 recommendations:
+  Dune: Part Three               | Rating: 8.4 | Date: 2025-03-01
+  The Dark Knight Returns        | Rating: 8.1 | Date: 2025-03-15
+  Interstellar 2                 | Rating: 7.9 | Date: 2025-02-28
+  Avatar 3                       | Rating: 7.5 | Date: 2025-03-20
+  Mission Impossible 9           | Rating: 7.8 | Date: 2025-03-10
+  John Wick 5                    | Rating: 7.2 | Date: 2025-02-14
+  Fast X: Part 2                 | Rating: 6.8 | Date: 2025-03-05
+[Client] Sleeping 5s...
+
+
+=======================================================
+[Health] Status: ok (HTTP 200)
+
+[Movies] Got 7 recommendations:
+  Dune: Part Three               | Rating: 8.4 | Date: 2025-03-01
+  The Dark Knight Returns        | Rating: 8.1 | Date: 2025-03-15
+  Interstellar 2                 | Rating: 7.9 | Date: 2025-02-28
+  Avatar 3                       | Rating: 7.5 | Date: 2025-03-20
+  Mission Impossible 9           | Rating: 7.8 | Date: 2025-03-10
+  John Wick 5                    | Rating: 7.2 | Date: 2025-02-14
+  Fast X: Part 2                 | Rating: 6.8 | Date: 2025-03-05
+[Client] Sleeping 5s...
+
+
+=======================================================
+[Health] Status: ok (HTTP 200)
+
+[Movies] Got 7 recommendations:
+  Dune: Part Three               | Rating: 8.4 | Date: 2025-03-01
+  The Dark Knight Returns        | Rating: 8.1 | Date: 2025-03-15
+  Interstellar 2                 | Rating: 7.9 | Date: 2025-02-28
+  Avatar 3                       | Rating: 7.5 | Date: 2025-03-20
+  Mission Impossible 9           | Rating: 7.8 | Date: 2025-03-10
+  John Wick 5                    | Rating: 7.2 | Date: 2025-02-14
+  Fast X: Part 2                 | Rating: 6.8 | Date: 2025-03-05
+[Client] Sleeping 5s...
+
+[Wed, Apr  1, 2026  1:58:07 PM] Starting client.py
+Client starting... waiting for server to come up.
+[Health] Status: ok (HTTP 200)
+
+=======================================================
+[Health] Status: ok (HTTP 200)
+
+[Movies] Got 7 recommendations:
+  Dune: Part Three               | Rating: 8.4 | Date: 2025-03-01
+  The Dark Knight Returns        | Rating: 8.1 | Date: 2025-03-15
+  Interstellar 2                 | Rating: 7.9 | Date: 2025-02-28
+  Avatar 3                       | Rating: 7.5 | Date: 2025-03-20
+  Mission Impossible 9           | Rating: 7.8 | Date: 2025-03-10
+  John Wick 5                    | Rating: 7.2 | Date: 2025-02-14
+  Fast X: Part 2                 | Rating: 6.8 | Date: 2025-03-05
+[Client] Sleeping 5s...
+
+
+=======================================================
+[Health] Status: ok (HTTP 200)
+
+[Movies] Got 7 recommendations:
+  Dune: Part Three               | Rating: 8.4 | Date: 2025-03-01
+  The Dark Knight Returns        | Rating: 8.1 | Date: 2025-03-15
+  Interstellar 2                 | Rating: 7.9 | Date: 2025-02-28
+  Avatar 3                       | Rating: 7.5 | Date: 2025-03-20
+  Mission Impossible 9           | Rating: 7.8 | Date: 2025-03-10
+  John Wick 5                    | Rating: 7.2 | Date: 2025-02-14
+  Fast X: Part 2                 | Rating: 6.8 | Date: 2025-03-05
+[Client] Sleeping 5s...
+

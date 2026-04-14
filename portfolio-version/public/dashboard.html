@@ -1,0 +1,1080 @@
+<!doctype html>
+<html lang="en">
+
+<head>
+  <meta charset="UTF-8" />
+  <title>My Dashboard</title>
+  <link rel="icon" type="image/png" href="/assets/favicon.png" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+
+  <script crossorigin src="https://unpkg.com/react@18/umd/react.development.js"></script>
+  <script crossorigin src="https://unpkg.com/react-dom@18/umd/react-dom.development.js"></script>
+  <script src="https://unpkg.com/@babel/standalone/babel.min.js"></script>
+
+  <link rel="stylesheet" href="https://use.typekit.net/ees1heh.css">
+  <link rel="stylesheet" href="/pages/dashboard.css">
+</head>
+
+<body>
+  <div id="root"></div>
+
+  <script type="text/babel">
+    const { useState, useEffect } = React;
+
+    //icons
+    const CalIcon    = () => <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2"><rect x="3" y="4" width="18" height="18" rx="2"/><line x1="16" y1="2" x2="16" y2="6"/><line x1="8" y1="2" x2="8" y2="6"/><line x1="3" y1="10" x2="21" y2="10"/></svg>;
+    const PlusIcon   = () => <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.5"><line x1="12" y1="5" x2="12" y2="19"/><line x1="5" y1="12" x2="19" y2="12"/></svg>;
+    const UserIcon   = () => <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2"><path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"/><circle cx="12" cy="7" r="4"/></svg>;
+    const LogoutIcon = () => <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2"><path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4"/><polyline points="16 17 21 12 16 7"/><line x1="21" y1="12" x2="9" y2="12"/></svg>;
+
+    //helpers
+    function formatDate(dateStr) {
+      if (!dateStr) return "";
+      const d = new Date(dateStr);
+      return d.toLocaleDateString("en-US", { weekday: "short", month: "short", day: "numeric" });
+    }
+    function formatTime(dateStr) {
+      if (!dateStr) return "";
+      const d = new Date(dateStr);
+      return d.toLocaleTimeString("en-US", { hour: "numeric", minute: "2-digit" });
+    }
+    function formatDateTime(dateStr) {
+      if (!dateStr) return "";
+      const d = new Date(dateStr);
+      return d.toLocaleString("en-US", { weekday: "short", month: "short", day: "numeric", hour: "numeric", minute: "2-digit" });
+    }
+    function toLocalISO(dateStr, timeStr) {
+      return new Date(`${dateStr}T${timeStr}`).toISOString();
+    }
+    function toDateInput(isoStr) {
+      if (!isoStr) return "";
+      return new Date(isoStr).toISOString().slice(0, 10);
+    }
+    function toTimeInput(isoStr) {
+      if (!isoStr) return "";
+      return new Date(isoStr).toTimeString().slice(0, 5);
+    }
+    function mergeBusyIntervals(intervals) {
+      if (!intervals.length) return [];
+      const sorted = intervals
+        .map(slot => ({ start: new Date(slot.start).getTime(), end: new Date(slot.end).getTime() }))
+        .filter(slot => !Number.isNaN(slot.start) && !Number.isNaN(slot.end) && slot.end > slot.start)
+        .sort((a, b) => a.start - b.start);
+      if (!sorted.length) return [];
+      const merged = [sorted[0]];
+      for (let i = 1; i < sorted.length; i++) {
+        const current = sorted[i];
+        const last = merged[merged.length - 1];
+        if (current.start <= last.end) { last.end = Math.max(last.end, current.end); }
+        else { merged.push(current); }
+      }
+      return merged;
+    }
+
+    function invertBusyToFree(busyIntervals, windowStart, windowEnd) {
+      const free = [];
+      let cursor = windowStart;
+      for (const busy of busyIntervals) {
+        if (busy.start > cursor) {
+          free.push({ start: new Date(cursor).toISOString(), end: new Date(Math.min(busy.start, windowEnd)).toISOString() });
+        }
+        cursor = Math.max(cursor, busy.end);
+        if (cursor >= windowEnd) break;
+      }
+      if (cursor < windowEnd) {
+        free.push({ start: new Date(cursor).toISOString(), end: new Date(windowEnd).toISOString() });
+      }
+      return free.filter(slot => new Date(slot.end) > new Date(slot.start));
+    }
+
+    function findCommonFreeSlots(calendars, timeMin, timeMax, minMinutes = 30) {
+      const overallStart = new Date(timeMin).getTime();
+      const overallEnd = new Date(timeMax).getTime();
+
+      if (Number.isNaN(overallStart) || Number.isNaN(overallEnd) || overallEnd <= overallStart) {
+        return [];
+      }
+
+      const allBusy = Object.values(calendars || {}).flatMap(cal => cal.busy || []);
+      const mergedBusy = mergeBusyIntervals(allBusy);
+      const minMs = minMinutes * 60 * 1000;
+      const freeSlots = [];
+
+      const now = new Date();
+      const firstDay = startOfDay(timeMin);
+
+      for (let i = 0; i < 7; i++) {
+        const day = addDays(firstDay, i);
+
+        const dayStart = new Date(day);
+        dayStart.setHours(6, 0, 0, 0);
+
+        const dayEnd = new Date(day);
+        dayEnd.setHours(22, 0, 0, 0);
+
+        const isToday =
+          startOfDay(day).toDateString() === startOfDay(now).toDateString();
+
+        if (isToday && now > dayStart) {
+          dayStart.setTime(now.getTime());
+        }
+
+        const windowStart = Math.max(dayStart.getTime(), overallStart);
+        const windowEnd = Math.min(dayEnd.getTime(), overallEnd);
+
+        if (windowEnd <= windowStart) continue;
+
+        const busyForDay = mergedBusy
+          .map(busy => ({
+            start: Math.max(busy.start, windowStart),
+            end: Math.min(busy.end, windowEnd),
+          }))
+          .filter(busy => busy.end > busy.start);
+
+        const freeForDay = invertBusyToFree(busyForDay, windowStart, windowEnd);
+
+        for (const slot of freeForDay) {
+          const duration =
+            new Date(slot.end).getTime() - new Date(slot.start).getTime();
+
+          if (duration >= minMs) {
+            freeSlots.push(slot);
+          }
+        }
+      }
+
+      return freeSlots;
+    }
+
+    function groupSlotsByDay(slots) {
+      return slots.reduce((acc, slot) => {
+        const dayKey = new Date(slot.start).toDateString();
+        if (!acc[dayKey]) acc[dayKey] = [];
+        acc[dayKey].push(slot);
+        return acc;
+      }, {});
+    }
+
+    function startOfDay(date) {
+        let d;
+
+        if (typeof date === "string" && /^\d{4}-\d{2}-\d{2}$/.test(date)) {
+          const [y, m, day] = date.split("-").map(Number);
+          d = new Date(y, m - 1, day);
+        } else {
+          d = new Date(date);
+        }
+
+        d.setHours(0, 0, 0, 0);
+        return d;
+      }
+
+    function addDays(date, days) {
+      const d = new Date(date);
+      d.setDate(d.getDate() + days);
+      return d;
+    }
+
+    function splitSlotByDay(slot) {
+      const parts = [];
+      let currentStart = new Date(slot.start);
+      const slotEnd = new Date(slot.end);
+      while (currentStart < slotEnd) {
+        const dayEnd = new Date(currentStart);
+        dayEnd.setHours(24, 0, 0, 0);
+        const currentEnd = new Date(Math.min(dayEnd.getTime(), slotEnd.getTime()));
+        parts.push({ start: currentStart.toISOString(), end: currentEnd.toISOString() });
+        currentStart = currentEnd;
+      }
+      return parts;
+    }
+
+    function buildWeekDays(timeMin) {
+      const first = startOfDay(timeMin);
+      return Array.from({ length: 7 }, (_, i) => addDays(first, i));
+    }
+
+    function getMinutesIntoDay(dateStr) {
+      const d = new Date(dateStr);
+      return d.getHours() * 60 + d.getMinutes();
+    }
+
+    function formatDayHeader(date) {
+      return date.toLocaleDateString("en-US", { weekday: "short", month: "short", day: "numeric" });
+    }
+
+    //available genres
+    const MOVIE_GENRES = [
+      "Action", "Adventure", "Animation", "Children", "Comedy",
+      "Crime", "Documentary", "Drama", "Fantasy", "Horror",
+      "Musical", "Mystery", "Romance", "SciFi", "Thriller", "Western"
+    ];
+
+    // create event modal
+    function CreateModal({ onClose, onCreated, defaultGuests = [], defaultSlot = null }) {
+      const [hangoutType,   setHangoutType]   = useState("");
+      const [genre,         setGenre]         = useState("Comedy");
+      const [movies,        setMovies]        = useState([]);
+      const [moviesLoading, setMoviesLoading] = useState(false);
+      const [moviesError,   setMoviesError]   = useState("");
+      const [selectedMovie, setSelectedMovie] = useState(null);
+      const [showMovies,    setShowMovies]    = useState(false);
+      const [nowPlaying,        setNowPlaying]        = useState([]);
+      const [nowPlayingLoading, setNowPlayingLoading] = useState(false);
+      const [nowPlayingError,   setNowPlayingError]   = useState("");
+      const [showNowPlaying,    setShowNowPlaying]     = useState(false);
+
+      const [form, setForm] = useState({
+        title: "",
+        date: defaultSlot ? toDateInput(defaultSlot.start) : "",
+        startTime: defaultSlot ? toTimeInput(defaultSlot.start) : "",
+        endTime: defaultSlot ? toTimeInput(defaultSlot.end) : "",
+        guests: defaultGuests.join(", "),
+        description: ""
+      });
+      const [loading, setLoading] = useState(false);
+      const [error,   setError]   = useState("");
+
+      function set(field, val) { setForm(f => ({ ...f, [field]: val })); }
+
+      async function fetchMovies() {
+        setMoviesLoading(true); setMoviesError(""); setShowMovies(true); setMovies([]);
+        try {
+          await fetch("/api/start-mv", { method: "POST" });
+          await new Promise(resolve => setTimeout(resolve, 3000)); // wait for Flask
+          const res = await fetch("/api/movie-recs", {
+            method: "POST", credentials: "include",
+            headers: { "Content-Type": "application/json" },
+            body: JSON.stringify({ genre }),
+          });
+          const data = await res.json();
+          if (!res.ok || data.error) { setMoviesError(data.error || "Failed to fetch recommendations."); return; }
+          setMovies(data.movie_recs || []);
+        } catch (e) { setMoviesError(e.message); }
+        finally {
+          await fetch("/api/stop-mv", { method: "POST" });
+          setMoviesLoading(false);
+        }
+      }
+
+      async function fetchNowPlaying() {
+        setNowPlayingLoading(true); setNowPlayingError(""); setShowNowPlaying(true); setNowPlaying([]);
+        try {
+          await fetch('/api/start-api-mv', { method: 'POST' });
+          await new Promise(resolve => setTimeout(resolve, 3000));
+          const res = await fetch('/api/now_playing_movie_recs', {
+            method: 'POST', credentials: 'include',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify({}),
+          });
+          const data = await res.json();
+          if (!res.ok || data.error) { setNowPlayingError(data.error || "Failed to fetch."); return; }
+          setNowPlaying(data.movie_recs || []);
+        } catch (e) { setNowPlayingError(e.message); }
+        finally {
+          await fetch('/api/stop-api-mv', { method: 'POST' });
+          setNowPlayingLoading(false);
+        }
+      }
+
+      function pickMovie(movie) {
+        setSelectedMovie(movie);
+        setShowMovies(false);
+        setForm(f => ({ ...f, description: f.description || `Movie night: ${movie.title}` }));
+      }
+
+      async function submit() {
+        if (!form.title || !form.date || !form.startTime || !form.endTime) {
+          setError("Please fill in title, date, start and end time.");
+          return;
+        }
+        setLoading(true); setError("");
+        try {
+          const res = await fetch("/api/calendar/create", {
+            method: "POST", credentials: "include",
+            headers: { "Content-Type": "application/json" },
+            body: JSON.stringify({
+              title: form.title, description: form.description,
+              start: toLocalISO(form.date, form.startTime),
+              end: toLocalISO(form.date, form.endTime),
+              guests: form.guests ? form.guests.split(",").map(e => e.trim()).filter(Boolean) : [],
+            }),
+          });
+          const data = await res.json();
+          if (data.error) { setError(data.error); setLoading(false); return; }
+          onCreated(data); onClose();
+        } catch (e) { setError(e.message); setLoading(false); }
+      }
+
+      return (
+        <div className="modal-overlay" onClick={onClose}>
+          <div className="modal" onClick={e => e.stopPropagation()}>
+            <div className="modal-header">
+              <h2 className="modal-title">Plan a hangout</h2>
+              <button className="modal-close" onClick={onClose}>✕</button>
+            </div>
+            <div className="modal-body">
+              <div className="field">
+                <label>Type of hangout <span className="label-hint">(optional)</span></label>
+                <select value={hangoutType} onChange={e => {
+                  setHangoutType(e.target.value);
+                  setShowMovies(false);
+                  setSelectedMovie(null);
+                  setMovies([]);
+                }}>
+                  <option value="">— Select a type —</option>
+                  <option value="Movies"> Movies</option>
+                </select>
+              </div>
+
+              {hangoutType === "Movies" && (
+                <div className="field">
+                  <label>Genre</label>
+                  <div style={{ display: "flex", gap: "8px" }}>
+                    <select
+                      value={genre}
+                      onChange={e => { setGenre(e.target.value); setShowMovies(false); setMovies([]); setSelectedMovie(null); }}
+                      style={{ flex: 1 }}
+                    >
+                      {MOVIE_GENRES.map(g => <option key={g} value={g}>{g}</option>)}
+                    </select>
+
+                    <button
+                      className="btn-create"
+                      style={{ whiteSpace: "nowrap", flex: "none" }}
+                      onClick={fetchMovies}
+                      disabled={moviesLoading}
+                    >
+                      {moviesLoading ? "Loading…" : "Get recs"}
+                    </button>
+
+                    <button
+                      className="btn-create"
+                      style={{ whiteSpace: "nowrap", flex: "none" }}
+                      onClick={fetchNowPlaying}
+                      disabled={nowPlayingLoading}
+                    >
+                      {nowPlayingLoading ? "Loading…" : "Now playing recs"}
+                    </button>
+                  </div>
+                </div>
+              )}
+              {selectedMovie && (
+                <div className="selected-movie-chip">
+                  🎬 {selectedMovie.title}
+                  <button onClick={() => setSelectedMovie(null)} style={{ background: "none", border: "none", color: "inherit", cursor: "pointer", marginLeft: "8px", opacity: 0.6 }}>✕</button>
+                </div>
+              )}
+
+              {showMovies && (
+                <div className="movies-list">
+                  {moviesError && <div className="modal-error">{moviesError}</div>}
+                  {moviesLoading && <div style={{ color: "var(--muted)", fontSize: "0.85rem" }}>Finding {genre} movies…</div>}
+                  {!moviesLoading && !moviesError && movies.length === 0 && (
+                    <div style={{ color: "var(--muted)", fontSize: "0.85rem" }}>No recommendations found.</div>
+                  )}
+                  {!moviesLoading && movies.map(movie => (
+                    <div key={movie.title} className="movie-card" onClick={() => pickMovie(movie)}>
+                      <div className="movie-title">🎬 {movie.title}</div>
+                      <div className="movie-score">Score: {movie.score}</div>
+                    </div>
+                  ))}
+                </div>
+              )}
+
+              {showNowPlaying && (
+                <div className="movies-list">
+                  {nowPlayingError && <div className="modal-error">{nowPlayingError}</div>}
+                  {nowPlayingLoading && <div style={{ color: "var(--muted)", fontSize: "0.85rem" }}>Finding now playing movies…</div>}
+                  {!nowPlayingLoading && !nowPlayingError && nowPlaying.length === 0 && (
+                    <div style={{ color: "var(--muted)", fontSize: "0.85rem" }}>No recommendations found.</div>
+                  )}
+                  {!nowPlayingLoading && nowPlaying.map(movie => (
+                    <div key={movie.title} className="movie-card" onClick={() => pickMovie(movie)}>
+                      <div className="movie-title">🎬 {movie.title}</div>
+                      <div className="movie-score">Score: {movie.score}</div>
+                    </div>
+                  ))}
+                </div>
+              )}
+
+              <div className="field">
+                <label>Event name</label>
+                <input value={form.title} onChange={e => set("title", e.target.value)} placeholder="e.g. Craft night!!!!!" />
+              </div>
+              <div className="field">
+                <label>Date</label>
+                <input type="date" value={form.date} onChange={e => set("date", e.target.value)} />
+              </div>
+              <div className="field-row">
+                <div className="field">
+                  <label>Start time</label>
+                  <input type="time" value={form.startTime} onChange={e => set("startTime", e.target.value)} />
+                </div>
+                <div className="field">
+                  <label>End time</label>
+                  <input type="time" value={form.endTime} onChange={e => set("endTime", e.target.value)} />
+                </div>
+              </div>
+              <div className="field">
+                <label>Invite friends <span className="label-hint">(comma separated emails)</span></label>
+                <input value={form.guests} onChange={e => set("guests", e.target.value)} placeholder="friend@gmail.com, another@gmail.com" />
+              </div>
+              <div className="field">
+                <label>Description <span className="label-hint">(optional)</span></label>
+                <textarea value={form.description} onChange={e => set("description", e.target.value)} placeholder="What's the plan?" rows={3} />
+              </div>
+              {error && <div className="modal-error">{error}</div>}
+            </div>
+            <div className="modal-footer">
+              <button className="btn-cancel" onClick={onClose}>Cancel</button>
+              <button className="btn-create" onClick={submit} disabled={loading}>
+                {loading ? "Creating…" : "Create event"}
+              </button>
+            </div>
+          </div>
+        </div>
+      );
+    }
+
+    // manage event modal (edit + delete)
+    function ManageModal({ event, onClose, onUpdated, onDeleted }) {
+      const start = event.start?.dateTime || event.start?.date;
+      const end   = event.end?.dateTime   || event.end?.date;
+
+      const [form, setForm] = useState({
+        title:       event.summary || "",
+        date:        toDateInput(start),
+        startTime:   toTimeInput(start),
+        endTime:     toTimeInput(end),
+        description: event.description || "",
+      });
+      const [loading,    setLoading]    = useState(false);
+      const [deleting,   setDeleting]   = useState(false);
+      const [error,      setError]      = useState("");
+      const [confirmDel, setConfirmDel] = useState(false);
+
+      function set(field, val) { setForm(f => ({ ...f, [field]: val })); }
+
+      async function save() {
+        if (!form.title || !form.date || !form.startTime || !form.endTime) {
+          setError("Please fill in all required fields."); return;
+        }
+        setLoading(true); setError("");
+        try {
+          const res = await fetch(`/api/calendar/update/${event.id}`, {
+            method: "PUT", credentials: "include",
+            headers: { "Content-Type": "application/json" },
+            body: JSON.stringify({
+              title: form.title, description: form.description,
+              start: toLocalISO(form.date, form.startTime),
+              end:   toLocalISO(form.date, form.endTime),
+            }),
+          });
+          const data = await res.json();
+          if (data.error) { setError(data.error); setLoading(false); return; }
+          onUpdated(data); onClose();
+        } catch (e) { setError(e.message); setLoading(false); }
+      }
+
+      async function deleteEvent() {
+        setDeleting(true); setError("");
+        try {
+          const res = await fetch(`/api/calendar/delete/${event.id}`, {
+            method: "DELETE", credentials: "include",
+          });
+          if (!res.ok) { setError("Failed to delete event."); setDeleting(false); return; }
+          onDeleted(event.id); onClose();
+        } catch (e) { setError(e.message); setDeleting(false); }
+      }
+
+      return (
+        <div className="modal-overlay" onClick={onClose}>
+          <div className="modal" onClick={e => e.stopPropagation()}>
+            <div className="modal-header">
+              <h2 className="modal-title">Manage event</h2>
+              <button className="modal-close" onClick={onClose}>✕</button>
+            </div>
+            <div className="modal-body">
+              <div className="field">
+                <label>Event name</label>
+                <input value={form.title} onChange={e => set("title", e.target.value)} />
+              </div>
+              <div className="field">
+                <label>Date</label>
+                <input type="date" value={form.date} onChange={e => set("date", e.target.value)} />
+              </div>
+              <div className="field-row">
+                <div className="field">
+                  <label>Start time</label>
+                  <input type="time" value={form.startTime} onChange={e => set("startTime", e.target.value)} />
+                </div>
+                <div className="field">
+                  <label>End time</label>
+                  <input type="time" value={form.endTime} onChange={e => set("endTime", e.target.value)} />
+                </div>
+              </div>
+              <div className="field">
+                <label>Description <span className="label-hint">(optional)</span></label>
+                <textarea value={form.description} onChange={e => set("description", e.target.value)} rows={3} />
+              </div>
+              {error && <div className="modal-error">{error}</div>}
+              {confirmDel && (
+                <div className="confirm-delete">
+                  <p>Are you sure you want to delete this event?</p>
+                  <div className="confirm-actions">
+                    <button className="btn-cancel" onClick={() => setConfirmDel(false)}>Cancel</button>
+                    <button className="btn-delete-confirm" onClick={deleteEvent} disabled={deleting}>
+                      {deleting ? "Deleting…" : "Yes, delete"}
+                    </button>
+                  </div>
+                </div>
+              )}
+            </div>
+            <div className="modal-footer manage-footer">
+              <button className="btn-delete" onClick={() => setConfirmDel(true)}>Delete</button>
+              <div style={{ display: "flex", gap: "8px" }}>
+                <button className="btn-cancel" onClick={onClose}>Cancel</button>
+                <button className="btn-create" onClick={save} disabled={loading}>
+                  {loading ? "Saving…" : "Save changes"}
+                </button>
+              </div>
+            </div>
+          </div>
+        </div>
+      );
+    }
+
+    // create friend group modal
+    function CreateFriendGroupModal({ onClose, onCreated }) {
+      const [form, setForm] = useState({ name: "", emails: "" });
+      const [loading, setLoading] = useState(false);
+      const [error, setError] = useState("");
+
+      function set(field, val) { setForm(f => ({ ...f, [field]: val })); }
+
+      async function submit() {
+        const emails = form.emails.split(",").map(e => e.trim()).filter(Boolean);
+        if (emails.length === 0) { setError("Please enter at least one email."); return; }
+        setLoading(true); setError("");
+        try {
+          const res = await fetch("/api/friend-groups", {
+            method: "POST", credentials: "include",
+            headers: { "Content-Type": "application/json" },
+            body: JSON.stringify({ name: form.name, emails }),
+          });
+          const data = await res.json();
+          if (!res.ok || data.error) { setError(data.error || "Failed to create friend group."); setLoading(false); return; }
+          onCreated(data.group); onClose();
+        } catch (e) { setError(e.message); setLoading(false); }
+      }
+
+      return (
+        <div className="modal-overlay" onClick={onClose}>
+          <div className="modal" onClick={e => e.stopPropagation()}>
+            <div className="modal-header">
+              <h2 className="modal-title">Create new friend group</h2>
+              <button className="modal-close" onClick={onClose}>✕</button>
+            </div>
+            <div className="modal-body">
+              <div className="field">
+                <label>Group name <span className="label-hint">(optional)</span></label>
+                <input value={form.name} onChange={e => set("name", e.target.value)} placeholder="e.g. Roommates, CSC Friends" />
+              </div>
+              <div className="field">
+                <label>Friend emails <span className="label-hint">(comma separated)</span></label>
+                <textarea rows={4} value={form.emails} onChange={e => set("emails", e.target.value)} placeholder="friend1@gmail.com, friend2@gmail.com" />
+              </div>
+              {error && <div className="modal-error">{error}</div>}
+            </div>
+            <div className="modal-footer">
+              <button className="btn-cancel" onClick={onClose}>Cancel</button>
+              <button className="btn-create" onClick={submit} disabled={loading}>
+                {loading ? "Creating…" : "Create new friend group"}
+              </button>
+            </div>
+          </div>
+        </div>
+      );
+    }
+
+    // event card with manage button
+    function EventCard({ event, onManage }) {
+      const start    = event.start?.dateTime || event.start?.date;
+      const end      = event.end?.dateTime   || event.end?.date;
+      const isAllDay = !event.start?.dateTime;
+
+      return (
+        <div className="event-card">
+          <div className="event-date-col">
+            <div className="event-day">{formatDate(start)}</div>
+            {isAllDay
+              ? <div className="event-time">All day</div>
+              : <div className="event-time">{formatTime(start)} – {formatTime(end)}</div>
+            }
+          </div>
+          <div className="event-info">
+            <div className="event-title">{event.summary || "(No title)"}</div>
+            {event.attendees && event.attendees.length > 0 && (
+              <div className="event-guests">
+                {event.attendees.slice(0, 3).map(a => (
+                  <span key={a.email} className="guest-chip">{a.email}</span>
+                ))}
+                {event.attendees.length > 3 && (
+                  <span className="guest-chip">+{event.attendees.length - 3} more</span>
+                )}
+              </div>
+            )}
+          </div>
+          <button className="btn-manage" onClick={() => onManage(event)}>Manage</button>
+        </div>
+      );
+    }
+
+    function AvailabilityCalendar({ freeSlots, timeMin, onSlotClick }) {
+      const weekDays = buildWeekDays(timeMin);
+      
+      const hourStart = 8;
+      const hourEnd = 22;
+      const totalMinutes = (hourEnd - hourStart) * 60;
+
+      const dayColumns = weekDays.map(day => {
+        const dayKey = startOfDay(day).toDateString();
+        const slotsForDay = freeSlots
+          .flatMap(splitSlotByDay)
+          .filter(slot => startOfDay(slot.start).toDateString() === dayKey)
+          .map(slot => {
+            const startMinutes = getMinutesIntoDay(slot.start);
+            const endMinutes = getMinutesIntoDay(slot.end);
+
+            const now = new Date();
+            const isToday =
+              startOfDay(day).toDateString() === startOfDay(now).toDateString();
+
+            let effectiveStartMinutes = hourStart * 60;
+
+            if (isToday) { //start now instead of 6am
+              const nowMinutes = now.getHours() * 60 + now.getMinutes();
+              effectiveStartMinutes = Math.max(hourStart * 60, nowMinutes);
+            }
+
+            const clippedStart = Math.max(startMinutes, effectiveStartMinutes);
+            const clippedEnd = Math.min(endMinutes, hourEnd * 60);
+            if (clippedEnd <= clippedStart) return null;
+            return {
+              ...slot,
+              top: ((clippedStart - hourStart * 60) / totalMinutes) * 100,
+              height: ((clippedEnd - clippedStart) / totalMinutes) * 100,
+            };
+          })
+          .filter(Boolean);
+          
+        return { day, slotsForDay };
+      });
+
+      const hourLabels = [];
+      for (let hour = hourStart; hour <= hourEnd; hour++) {
+        const labelDate = new Date();
+        labelDate.setHours(hour, 0, 0, 0);
+        hourLabels.push(labelDate.toLocaleTimeString("en-US", { hour: "numeric" }));
+      }
+
+      return (
+        <div className="availability-calendar">
+          <div className="availability-grid">
+            <div className="availability-times">
+              <div className="availability-header-spacer" />
+              {hourLabels.map((label, idx) => (
+                <div key={idx} className="availability-time-label">{label}</div>
+              ))}
+            </div>
+            {dayColumns.map(({ day, slotsForDay }) => (
+              <div key={day.toISOString()} className="availability-day">
+                <div className="availability-day-header">{formatDayHeader(day)}</div>
+                <div className="availability-day-body">
+                  {Array.from({ length: hourEnd - hourStart + 1 }).map((_, idx) => (
+                    <div key={idx} className="availability-hour-line" />
+                  ))}
+                  {slotsForDay.map((slot, idx) => (
+                    <button
+                      key={idx}
+                      className="availability-slot"
+                      style={{ top: `${slot.top}%`, height: `${slot.height}%` }}
+                      onClick={() => onSlotClick(slot)}
+                      title={`${formatDateTime(slot.start)} – ${formatDateTime(slot.end)}`}
+                    >
+                      <span className="availability-slot-label">
+                        {formatTime(slot.start)} – {formatTime(slot.end)}
+                      </span>
+                    </button>
+                  ))}
+                </div>
+              </div>
+            ))}
+          </div>
+        </div>
+      );
+    }
+
+    function MyCalendar({ events, onManage }) {
+      const weekDays = buildWeekDays(new Date().toISOString());
+      const todayKey = startOfDay(new Date()).toDateString();
+      const now = new Date();
+      const hourStart = 8;
+      const hourEnd = 22;
+      const totalMinutes = (hourEnd - hourStart) * 60;
+      const nowMinutes = now.getHours() * 60 + now.getMinutes();
+
+      const nowPosition =
+        ((nowMinutes - hourStart * 60) / totalMinutes) * 100;
+
+      const dayColumns = weekDays.map(day => {
+        const dayKey = startOfDay(day).toDateString();
+        const eventsForDay = events
+          .filter(e => {
+            const start = e.start?.dateTime || e.start?.date;
+            const matches = startOfDay(start).toDateString() === dayKey;
+            return matches;
+          })
+          .map(e => {
+            const start = e.start?.dateTime || e.start?.date;
+            const end = e.end?.dateTime || e.end?.date;
+            const startMinutes = getMinutesIntoDay(start);
+            const endMinutes = getMinutesIntoDay(end);
+            const clippedStart = Math.max(startMinutes, hourStart * 60);
+            const clippedEnd = Math.min(endMinutes, hourEnd * 60);
+
+
+            if (clippedEnd <= clippedStart) return null;
+
+            const eventEndTime = new Date(end).getTime();
+            const now = Date.now();
+
+            return {
+              ...e,
+              top: ((clippedStart - hourStart * 60) / totalMinutes) * 100,
+              height: ((clippedEnd - clippedStart) / totalMinutes) * 100,
+              isPast: eventEndTime < now,
+            };
+          })
+          .filter(Boolean);
+        return { day, eventsForDay };
+      });
+
+      const hourLabels = [];
+      for (let hour = hourStart; hour <= hourEnd; hour++) {
+        const d = new Date();
+        d.setHours(hour, 0, 0, 0);
+        hourLabels.push(d.toLocaleTimeString("en-US", { hour: "numeric" }));
+      }
+
+      return (
+        <div className="availability-calendar">
+          <div className="availability-grid">
+            <div className="availability-times">
+              <div className="availability-header-spacer" />
+              {hourLabels.map((label, idx) => (
+                <div key={idx} className="availability-time-label">{label}</div>
+              ))}
+            </div>
+            {dayColumns.map(({ day, eventsForDay }) => (
+              <div key={day.toISOString()} className="availability-day">
+                <div className="availability-day-header">{formatDayHeader(day)}</div>
+                <div className="availability-day-body">
+                  {Array.from({ length: hourEnd - hourStart + 1 }).map((_, idx) => (
+                    <div key={idx} className="availability-hour-line" />
+                  ))}
+                  {startOfDay(day).toDateString() === todayKey &&
+                    nowPosition >= 0 &&
+                    nowPosition <= 100 && (
+                      <div
+                        className="current-time-line"
+                        style={{ top: `${nowPosition}%` }}
+                      />
+                    )}
+                  {eventsForDay.map((event, idx) => (
+                    <button
+                      key={idx}
+                      className={`my-calendar-event ${event.isPast ? "my-calendar-event-past" : ""}`}                      style={{ top: `${event.top}%`, height: `${event.height}%` }}
+                      onClick={() => onManage(event)}
+                      title={event.summary || "(No title)"}
+                    >
+                      <span className="my-calendar-event-label">
+                        {event.summary || "(No title)"}
+                      </span>
+                    </button>
+                  ))}
+                </div>
+              </div>
+            ))}
+          </div>
+        </div>
+      );
+    }
+
+    function Dashboard() {
+      const [user,                 setUser]                 = useState(null);
+      const [events,               setEvents]               = useState([]);
+      const [loading,              setLoading]              = useState(true);
+      const [showModal,            setShowModal]            = useState(false);
+      const [manageEvent,          setManageEvent]          = useState(null);
+      const [friendGroups,         setFriendGroups]         = useState([]);
+      const [showFriendGroupModal, setShowFriendGroupModal] = useState(false);
+      const [selectedGroup,        setSelectedGroup]        = useState(null);
+      const [freeBusyData,         setFreeBusyData]         = useState(null);
+      const [freeBusyLoading,      setFreeBusyLoading]      = useState(false);
+      const [freeBusyError,        setFreeBusyError]        = useState("");
+      const [selectedSlot,         setSelectedSlot]         = useState(null);
+
+      const commonFreeSlots = freeBusyData
+        ? findCommonFreeSlots(freeBusyData.calendars, freeBusyData.timeMin, freeBusyData.timeMax, 30)
+        : [];
+
+      const groupedCommonFreeSlots = groupSlotsByDay(commonFreeSlots);
+
+      function onFriendGroupCreated(newGroup) {
+        setFriendGroups(prev => [newGroup, ...prev]);
+      }
+
+      async function onFriendGroupClick(group) {
+        setSelectedGroup(group);
+        setFreeBusyLoading(true);
+        setFreeBusyError(""); setFreeBusyData(null);
+        try {
+          const res = await fetch("/api/calendar/freebusy/group", {
+            method: "POST", credentials: "include",
+            headers: { "Content-Type": "application/json" },
+            body: JSON.stringify({ emails: group.emails || [] }),
+          });
+          const data = await res.json();
+          if (!res.ok || data.error) {
+            setFreeBusyError(typeof data.error === "string" ? data.error : data.error?.message || "Failed to fetch free/busy data.");
+            setFreeBusyLoading(false); return;
+          }
+          setFreeBusyData({ groupName: group.name || "Untitled group", emails: group.emails || [], calendars: data.calendars || {}, timeMin: data.timeMin, timeMax: data.timeMax });
+        } catch (e) { setFreeBusyError(e.message); }
+        finally { setFreeBusyLoading(false); }
+      }
+
+      useEffect(() => {
+        (async () => {
+          try {
+            const res  = await fetch("/api/me", { credentials: "include" });
+            if (!res.ok) { window.location.href = "/"; return; }
+            const data = await res.json();
+            if (!data.loggedIn) { window.location.href = "/"; return; }
+            setUser(data.user);
+          } catch { window.location.href = "/"; return; }
+
+          try {
+            const res = await fetch("/api/calendar/events", { credentials: "include" });
+            const data = await res.json();
+            setEvents(data.items || []);
+          } catch (e) { console.error(e); }
+
+          try {
+            const res  = await fetch("/api/friend-groups", { credentials: "include" });
+            const data = await res.json();
+            setFriendGroups(data.groups || []);
+          } catch (e) { console.error(e); }
+
+          setLoading(false);
+        })();
+      }, []);
+
+      async function logout() {
+        await fetch("/auth/logout", { method: "POST", credentials: "include" });
+        window.location.href = "/";
+      }
+
+      function onEventCreated(newEvent) { setEvents(prev => [newEvent, ...prev]); }
+      function onEventUpdated(updatedEvent) { setEvents(prev => prev.map(e => e.id === updatedEvent.id ? updatedEvent : e)); }
+      function onEventDeleted(deletedId) { setEvents(prev => prev.filter(e => e.id !== deletedId)); }
+
+      if (loading) return (
+        <div className="loading-screen"><div className="loading-spinner" /></div>
+      );
+
+      return (
+        <>
+          <nav className="dash-nav">
+            <a href="/" className="dash-nav-logo">
+              <img src="/assets/LetsHang.png" alt="Let's Hang" />
+            </a>
+            <div className="dash-nav-right">
+              {user && (
+                <div className="dash-user">
+                  {user.photo
+                    ? <img src={user.photo} alt={user.name} referrerPolicy="no-referrer" className="dash-avatar" />
+                    : <div className="dash-avatar-placeholder"><UserIcon /></div>
+                  }
+                  <span className="dash-username">{user.name?.split(" ")[0]}</span>
+                </div>
+              )}
+              <button className="dash-logout" onClick={logout} title="Sign out"><LogoutIcon /></button>
+            </div>
+          </nav>
+
+          <div className="dash-layout">
+            <aside className="dash-sidebar">
+              <div className="sidebar-section">
+                <div className="sidebar-label">Menu</div>
+                <button className="sidebar-item active"><CalIcon /> Calendar</button>
+              </div>
+              <div className="sidebar-section">
+                <div className="sidebar-label">Friend Groups</div>
+                <button className="sidebar-item" onClick={() => setShowFriendGroupModal(true)}>
+                  <PlusIcon /> Create new friend group
+                </button>
+                {friendGroups.length === 0 ? (
+                  <div className="sidebar-empty">No groups yet</div>
+                ) : (
+                  friendGroups.map(group => (
+                    <button
+                      key={group.id}
+                      className={`sidebar-item ${selectedGroup?.id === group.id ? "active" : ""}`}
+                      onClick={() => onFriendGroupClick(group)}
+                      title={(group.emails || []).join(", ")}
+                    >
+                      <UserIcon />
+                      <span>{group.name || "Untitled group"}</span>
+                    </button>
+                  ))
+                )}
+              </div>
+            </aside>
+
+            <main className="dash-main">
+              <div className="dash-header">
+                <div>
+                  <h1 className="dash-title">Hey, {user?.name?.split(" ")[0] || "friend"}</h1>
+                  <p className="dash-sub">Here's what's coming up!</p>
+                </div>
+                <div style={{ display: "flex", gap: "12px" }}>
+                  <button
+                    className="btn-plan"
+                    onClick={() => {
+                      setSelectedGroup(null);
+                      setSelectedSlot(null);
+                      setShowModal(true);
+                    }}
+                  >
+                    <PlusIcon /> Plan a hangout
+                  </button>
+                  <button className="btn-plan" onClick={() => setShowFriendGroupModal(true)}>
+                    <PlusIcon /> Create new friend group
+                  </button>
+                </div>
+              </div>
+
+              {/* MY CALENDAR */}
+              <div className="events-section">
+                <div className="events-heading">My calendar this week</div>
+                {events.length === 0 ? (
+                  <div className="events-empty">
+                    <div className="events-empty-icon">📅</div>
+                    <div>No events this week.</div>
+                  </div>
+                ) : (
+                  <MyCalendar events={events} onManage={setManageEvent} />
+                )}
+              </div>
+
+              {/* FRIEND GROUP AVAILABILITY */}
+              <div className="events-section">
+                <div className="events-heading">Friend group availability</div>
+                {!selectedGroup ? (
+                  <div className="events-empty">
+                    <div className="events-empty-icon">🕒</div>
+                    <div>Click a friend group in the sidebar to check everyone's availability for the next week.</div>
+                  </div>
+                ) : freeBusyLoading ? (
+                  <div className="events-empty">
+                    <div className="events-empty-icon">⏳</div>
+                    <div>Loading availability for {selectedGroup.name || "this group"}...</div>
+                  </div>
+                ) : freeBusyError ? (
+                  <div className="events-empty">
+                    <div className="events-empty-icon">⚠️</div>
+                    <div>{freeBusyError}</div>
+                  </div>
+                ) : freeBusyData ? (
+                  <div>
+                    <div style={{ marginBottom: "12px", fontWeight: "600" }}>{freeBusyData.groupName}</div>
+                    <div style={{ marginBottom: "16px", color: "#666" }}>Click any free block to prefill a hangout at that time.</div>
+                    {commonFreeSlots.length === 0 ? (
+                      <div className="events-empty">
+                        <div className="events-empty-icon">😕</div>
+                        <div>No shared free time found in the next week.</div>
+                      </div>
+                    ) : (
+                      <AvailabilityCalendar
+                        freeSlots={commonFreeSlots}
+                        timeMin={freeBusyData.timeMin}
+                        onSlotClick={(slot) => {
+                          setSelectedSlot(slot);
+                          setShowModal(true);
+                        }}
+                      />
+                    )}
+                  </div>
+                ) : (
+                  <div className="events-empty">
+                    <div className="events-empty-icon">📭</div>
+                    <div>No availability data yet.</div>
+                  </div>
+                )}
+              </div>
+
+              {/* UPCOMING EVENTS LIST */}
+              <div className="events-section">
+                <div className="events-heading">Upcoming events</div>
+                {events.length === 0 ? (
+                  <div className="events-empty">
+                    <div className="events-empty-icon">📅</div>
+                    <div>No upcoming events. Plan one!</div>
+                  </div>
+                ) : (
+                  events.map(e => <EventCard key={e.id} event={e} onManage={setManageEvent} />)
+                )}
+              </div>
+            </main>
+          </div>
+
+          {showModal && (
+            <CreateModal
+              onClose={() => {
+                setShowModal(false);
+                setSelectedGroup(null);
+                setSelectedSlot(null);
+              }}
+              onCreated={onEventCreated}
+              defaultGuests={selectedGroup?.emails || []}
+              defaultSlot={selectedSlot}
+            />
+          )}
+
+          {showFriendGroupModal && (
+            <CreateFriendGroupModal
+              onClose={() => setShowFriendGroupModal(false)}
+              onCreated={onFriendGroupCreated}
+            />
+          )}
+
+          {manageEvent && (
+            <ManageModal
+              event={manageEvent}
+              onClose={() => setManageEvent(null)}
+              onUpdated={onEventUpdated}
+              onDeleted={onEventDeleted}
+            />
+          )}
+        </>
+      );
+    }
+
+    ReactDOM.createRoot(document.getElementById("root")).render(<Dashboard />);
+  </script>
+</body>
+
+</html>
